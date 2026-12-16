@@ -106,3 +106,20 @@ The original Python prototype and its existing workflow remain untouched. Source
 - User-entered numeric values need stricter validation; several parse failures silently fall back to defaults.
 - The database fallback path `/data/local/tmp` should be verified on-device; prefer the app's internal data directory without a shared fallback.
 - Android packaging and native activity integration have not yet been build-verified.
+
+## Build workflows received
+
+- `.github/workflows/build-windows.yml` — received and committed.
+- `.github/workflows/build-android.yml` — received and committed.
+
+All six planned source/configuration files have now been received and committed. The original Python prototype and its existing workflow remain untouched.
+
+## Workflow review / verification status
+
+- Windows workflow publishes a self-contained single-file `win-x64` executable and uploads `publish/LedgerPro.exe`.
+- Android workflow installs the Rust Android target and `cargo-apk`, then attempts to build and upload an APK.
+- Neither workflow has been confirmed successful yet. A GitHub Actions run is required to verify the actual artifacts.
+- The Android workflow relies on Android SDK/NDK environment variables already being available on the runner. If the run fails, inspect SDK/NDK setup and cargo-apk's expected output path before changing the workflow.
+- The Windows workflow's output path and .NET publish configuration also need confirmation through an actual run.
+
+**Handoff rule:** Although all six files are now present, do not mark source submission as formally complete or start final integration/build verification until the user explicitly sends **ALL PARTS SENT**.
