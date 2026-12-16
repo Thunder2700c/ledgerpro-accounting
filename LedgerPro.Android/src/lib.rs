@@ -386,13 +386,21 @@ impl LedgerProApp {
     fn ui_billing(&mut self, ui: &mut egui::Ui) {
         card_frame().show(ui, |ui| {
             ui.columns(2, |cols| {
-                pill_toggle(&mut cols[0], "SALES", self.b_type == "Sales", EMERALD, || self.b_type = "Sales".into());
-                pill_toggle(&mut cols[1], "PURCHASE", self.b_type == "Purchase", AMBER, || self.b_type = "Purchase".into());
+                if pill_toggle(&mut cols[0], "SALES", self.b_type == "Sales", EMERALD) {
+                    self.b_type = "Sales".into();
+                }
+                if pill_toggle(&mut cols[1], "PURCHASE", self.b_type == "Purchase", AMBER) {
+                    self.b_type = "Purchase".into();
+                }
             });
             ui.add_space(8.0);
             ui.columns(2, |cols| {
-                pill_toggle(&mut cols[0], "CGST + SGST", self.b_intra_state, SKY, || self.b_intra_state = true);
-                pill_toggle(&mut cols[1], "IGST", !self.b_intra_state, SKY, || self.b_intra_state = false);
+                if pill_toggle(&mut cols[0], "CGST + SGST", self.b_intra_state, SKY) {
+                    self.b_intra_state = true;
+                }
+                if pill_toggle(&mut cols[1], "IGST", !self.b_intra_state, SKY) {
+                    self.b_intra_state = false;
+                }
             });
             ui.add_space(10.0);
 
@@ -569,13 +577,21 @@ impl LedgerProApp {
     fn ui_vouchers(&mut self, ui: &mut egui::Ui) {
         card_frame().show(ui, |ui| {
             ui.columns(2, |cols| {
-                pill_toggle(&mut cols[0], "Receipt", self.v_type == "Receipt", EMERALD, || self.v_type = "Receipt".into());
-                pill_toggle(&mut cols[1], "Payment", self.v_type == "Payment", CRIMSON, || self.v_type = "Payment".into());
+                if pill_toggle(&mut cols[0], "Receipt", self.v_type == "Receipt", EMERALD) {
+                    self.v_type = "Receipt".into();
+                }
+                if pill_toggle(&mut cols[1], "Payment", self.v_type == "Payment", CRIMSON) {
+                    self.v_type = "Payment".into();
+                }
             });
             ui.add_space(6.0);
             ui.columns(2, |cols| {
-                pill_toggle(&mut cols[0], "Contra", self.v_type == "Contra", SKY, || self.v_type = "Contra".into());
-                pill_toggle(&mut cols[1], "Journal", self.v_type == "Journal", AMBER, || self.v_type = "Journal".into());
+                if pill_toggle(&mut cols[0], "Contra", self.v_type == "Contra", SKY) {
+                    self.v_type = "Contra".into();
+                }
+                if pill_toggle(&mut cols[1], "Journal", self.v_type == "Journal", AMBER) {
+                    self.v_type = "Journal".into();
+                }
             });
 
             ui.add_space(12.0);
@@ -641,13 +657,21 @@ impl LedgerProApp {
 
     fn ui_books(&mut self, ui: &mut egui::Ui) {
         ui.columns(2, |cols| {
-            pill_toggle(&mut cols[0], "Day Book", self.book_view == BookView::DayBook, EMERALD, || self.book_view = BookView::DayBook);
-            pill_toggle(&mut cols[1], "Trial Bal", self.book_view == BookView::TrialBalance, SKY, || self.book_view = BookView::TrialBalance);
+            if pill_toggle(&mut cols[0], "Day Book", self.book_view == BookView::DayBook, EMERALD) {
+                self.book_view = BookView::DayBook;
+            }
+            if pill_toggle(&mut cols[1], "Trial Bal", self.book_view == BookView::TrialBalance, SKY) {
+                self.book_view = BookView::TrialBalance;
+            }
         });
         ui.add_space(6.0);
         ui.columns(2, |cols| {
-            pill_toggle(&mut cols[0], "P & L", self.book_view == BookView::ProfitLoss, AMBER, || self.book_view = BookView::ProfitLoss);
-            pill_toggle(&mut cols[1], "Stock", self.book_view == BookView::Stock, CRIMSON, || self.book_view = BookView::Stock);
+            if pill_toggle(&mut cols[0], "P & L", self.book_view == BookView::ProfitLoss, AMBER) {
+                self.book_view = BookView::ProfitLoss;
+            }
+            if pill_toggle(&mut cols[1], "Stock", self.book_view == BookView::Stock, CRIMSON) {
+                self.book_view = BookView::Stock;
+            }
         });
         ui.add_space(12.0);
 
@@ -712,8 +736,12 @@ impl LedgerProApp {
 
     fn ui_masters(&mut self, ui: &mut egui::Ui) {
         ui.columns(2, |cols| {
-            pill_toggle(&mut cols[0], "Ledgers", self.master_view == MasterView::Ledgers, EMERALD, || self.master_view = MasterView::Ledgers);
-            pill_toggle(&mut cols[1], "Inventory", self.master_view == MasterView::Inventory, AMBER, || self.master_view = MasterView::Inventory);
+            if pill_toggle(&mut cols[0], "Ledgers", self.master_view == MasterView::Ledgers, EMERALD) {
+                self.master_view = MasterView::Ledgers;
+            }
+            if pill_toggle(&mut cols[1], "Inventory", self.master_view == MasterView::Inventory, AMBER) {
+                self.master_view = MasterView::Inventory;
+            }
         });
         ui.add_space(10.0);
 
@@ -748,8 +776,12 @@ impl LedgerProApp {
                         });
                         ui.add_space(8.0);
                         ui.columns(2, |cols| {
-                            pill_toggle(&mut cols[0], "Dr", self.l_btype == "Dr", CRIMSON, || self.l_btype = "Dr".into());
-                            pill_toggle(&mut cols[1], "Cr", self.l_btype == "Cr", EMERALD, || self.l_btype = "Cr".into());
+                            if pill_toggle(&mut cols[0], "Dr", self.l_btype == "Dr", CRIMSON) {
+                                self.l_btype = "Dr".into();
+                            }
+                            if pill_toggle(&mut cols[1], "Cr", self.l_btype == "Cr", EMERALD) {
+                                self.l_btype = "Cr".into();
+                            }
                         });
                         ui.add_space(10.0);
                         if primary_btn(ui, "Save Ledger", EMERALD) && !self.l_name.trim().is_empty() {
@@ -866,11 +898,11 @@ impl eframe::App for LedgerProApp {
 
         egui::TopBottomPanel::bottom("bottom_nav").frame(bot_frame).show(ctx, |ui| {
             ui.columns(5, |cols| {
-                nav_item(&mut cols[0], "Home", self.tab == Tab::Home, || self.tab = Tab::Home);
-                nav_item(&mut cols[1], "Bill", self.tab == Tab::Bill, || self.tab = Tab::Bill);
-                nav_item(&mut cols[2], "Vouch", self.tab == Tab::Vouch, || self.tab = Tab::Vouch);
-                nav_item(&mut cols[3], "Books", self.tab == Tab::Books, || self.tab = Tab::Books);
-                nav_item(&mut cols[4], "Masters", self.tab == Tab::Masters, || self.tab = Tab::Masters);
+                if nav_item(&mut cols[0], "Home", self.tab == Tab::Home) { self.tab = Tab::Home; }
+                if nav_item(&mut cols[1], "Bill", self.tab == Tab::Bill) { self.tab = Tab::Bill; }
+                if nav_item(&mut cols[2], "Vouch", self.tab == Tab::Vouch) { self.tab = Tab::Vouch; }
+                if nav_item(&mut cols[3], "Books", self.tab == Tab::Books) { self.tab = Tab::Books; }
+                if nav_item(&mut cols[4], "Masters", self.tab == Tab::Masters) { self.tab = Tab::Masters; }
             });
         });
 
@@ -967,31 +999,27 @@ fn primary_btn(ui: &mut egui::Ui, label: &str, bg: Color32) -> bool {
     ui.add_sized([ui.available_width(), 46.0], btn).clicked()
 }
 
-fn pill_toggle<F: FnOnce()>(ui: &mut egui::Ui, label: &str, active: bool, accent: Color32, on_click: F) {
+fn pill_toggle(ui: &mut egui::Ui, label: &str, active: bool, accent: Color32) -> bool {
     let fill = if active { accent } else { BG_INPUT };
     let txt = if active { Color32::from_rgb(10, 14, 20) } else { TXT_MUTED };
     let btn = egui::Button::new(RichText::new(label).strong().color(txt))
         .fill(fill)
         .rounding(Rounding::same(10.0));
-    if ui.add_sized([ui.available_width(), 42.0], btn).clicked() {
-        on_click();
-    }
+    ui.add_sized([ui.available_width(), 42.0], btn).clicked()
 }
 
-fn nav_item<F: FnOnce()>(ui: &mut egui::Ui, label: &str, active: bool, on_click: F) {
+fn nav_item(ui: &mut egui::Ui, label: &str, active: bool) -> bool {
     let fill = if active { BG_CARD } else { BG_BAR };
     let color = if active { EMERALD } else { TXT_MUTED };
     let btn = egui::Button::new(RichText::new(label).size(13.5).strong().color(color))
         .fill(fill)
         .rounding(Rounding::same(10.0));
-    if ui.add_sized([ui.available_width(), 44.0], btn).clicked() {
-        on_click();
-    }
+    ui.add_sized([ui.available_width(), 44.0], btn).clicked()
 }
 
 #[cfg(target_os = "android")]
 #[no_mangle]
-fn android_main(app: eframe::egui_winit::winit::platform::android::activity::AndroidApp) {
+pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
     let db_path = app
         .internal_data_path()
         .unwrap_or_else(|| PathBuf::from("/data/local/tmp"))
