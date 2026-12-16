@@ -16,16 +16,56 @@ jobs:
         with:
           targets: aarch64-linux-android
 
+      - name: Configure Android SDK, NDK & Release Keystore
+        shell: bash
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          NDK_DIR="${ANDROID_NDK_LATEST_HOME:-}"
+
+          if [ -z "$NDK_DIR" ] || [ ! -f "$NDK_DIR/source.properties" ]; then
+            NDK_DIR="$(ls -d "${SDK_DIR}/ndk/"* 2>/dev/null | sort -V | tail -n 1)"
+          fi
+
+          if [ ! -f "${NDK_DIR}/source.properties" ]; then
+            echo "ERROR: Could not locate valid Android NDK source.properties"
+            exit 1
+          fi
+
+          echo "ANDROID_HOME=${SDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=${NDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=${NDK_DIR}" >> "$GITHUB_ENV"
+
+          # Ensure API 34 platform exists and remove decimal platform folders (e.g. android-36.1) that panic cargo-apk 0.10
+          if [ -x "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "${SDK_DIR}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" >/dev/null || true
+          fi
+          sudo rm -rf "${SDK_DIR}/platforms/"android-*.* 2>/dev/null || true
+
+          # Configure NDK LLVM toolchain for rusqlite bundled C compilation
+          TOOLCHAIN="${NDK_DIR}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "CC_aarch64_linux_android=${TOOLCHAIN}/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+          echo "AR_aarch64_linux_android=${TOOLCHAIN}/llvm-ar" >> "$GITHUB_ENV"
+
+          # Generate signing keystore required for release APKs
+          KEYSTORE_PATH="${RUNNER_TEMP}/ledgerpro-release.keystore"
+          keytool -genkeypair -v -keystore "${KEYSTORE_PATH}" -storepass android -keypass android \
+            -alias ledgerpro -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=LedgerPro, OU=Dev, O=LedgerPro, L=Ludhiana, ST=Punjab, C=IN"
+
+          echo "CARGO_APK_RELEASE_KEYSTORE=${KEYSTORE_PATH}" >> "$GITHUB_ENV"
+          echo "CARGO_APK_RELEASE_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+
+          echo "Verified ANDROID_HOME=${SDK_DIR}"
+          echo "Verified ANDROID_NDK_ROOT=${NDK_DIR}"
+          cat "${NDK_DIR}/source.properties"
+
       - name: Install cargo-apk
         run: cargo install cargo-apk
 
       - name: Build Android APK
         working-directory: LedgerPro.Android
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
-          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_LATEST_HOME }}
-          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
-        run: cargo apk build --release
+        run: cargo apk build --release --lib
 
       - name: Upload LedgerPro APK
         uses: actions/upload-artifact@v4
