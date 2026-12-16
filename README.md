@@ -29,23 +29,42 @@ The repository also retains the earlier Python prototype (`main.py`) and its ori
 
 | File / component | Status |
 |---|---|
-| `LedgerPro.Windows/LedgerPro.csproj` | .NET 8 WinForms project configuration received and committed |
-| `LedgerPro.Windows/Program.cs` | Awaiting source |
+| `LedgerPro.Windows/LedgerPro.csproj` | Received and committed: .NET 8 WinForms, SQLite package, self-contained single-file win-x64 publish |
+| `LedgerPro.Windows/Program.cs` | Received and committed: WinForms UI, SQLite data access, ledgers, inventory, GST billing, vouchers, and reports |
 | `LedgerPro.Android/Cargo.toml` | Awaiting source |
 | `LedgerPro.Android/src/lib.rs` | Awaiting source |
 | `.github/workflows/build-windows.yml` | Awaiting source |
 | `.github/workflows/build-android.yml` | Awaiting source |
 
-## Windows project configuration notes
+## Windows implementation currently present
 
-- Targets `.NET 8` on Windows using WinForms.
-- Assembly name is `LedgerPro`, intended to produce `LedgerPro.exe`.
-- Configured for a self-contained, single-file `win-x64` publish.
-- Uses `Microsoft.Data.Sqlite` version `8.0.10`.
+The desktop prototype includes:
+- Dashboard totals for sales, purchases, ledgers, and inventory.
+- Ledger creation and opening balances.
+- Inventory item creation with HSN, unit, GST rate, sale/purchase rates, and stock quantity.
+- Sales and purchase invoice entry with intra-state/inter-state GST calculation.
+- Basic receipt, payment, contra, and journal voucher entry.
+- Day book, trial balance, stock summary, and ledger statement reports.
+- HTML invoice generation and opening it for printing.
+
+### Review notes — not yet production-verified
+
+The submitted Windows code is an initial functional implementation, not yet verified as production-ready. Items requiring review before real accounting use include:
+- Monetary values and quantities currently use `double` / SQLite `REAL`; financial amounts should use decimal-safe storage and calculations.
+- SQLite foreign-key constraints are not declared/enabled consistently.
+- Voucher numbering uses a row count and has no unique constraint, so numbering can collide in concurrent use or after deletions.
+- Sales posting does not prevent stock from becoming negative.
+- Date, quantity, rate, GST, and ledger inputs need stronger validation.
+- Generated invoice HTML inserts user-entered values without HTML encoding.
+- GST input/output ledgers and tax treatment need a more complete accounting model.
+- Database storage under the application directory may fail in protected install locations; use an appropriate per-user data directory.
+- Backup/restore, audit trail, edit/cancel controls, and broader accounting tests are not yet present.
+
+These are review findings to address in a later hardening pass; the submitted source has been preserved as provided.
 
 ## Build status
 
-Scaffold and project configuration are being committed incrementally. No successful Windows or Android build has been verified yet. The project should not be described as production-ready until implementation, testing, data integrity, and release workflows have been validated.
+Source files are being committed incrementally. No successful Windows or Android build has been verified yet. The Windows project targets .NET 8 Windows Forms and references `Microsoft.Data.Sqlite 8.0.10`.
 
 ## Development handoff
 
@@ -57,4 +76,4 @@ Scaffold and project configuration are being committed incrementally. No success
 
 ## Important
 
-The presence of scaffold files does not mean the applications are implemented or production-ready. Build workflows must be configured and tested before claiming that Windows or Android artifacts can be generated.
+The presence of source files and build workflows does not mean the applications are production-ready. Build workflows must be configured and tested, and accounting calculations and data integrity must be validated before release.
