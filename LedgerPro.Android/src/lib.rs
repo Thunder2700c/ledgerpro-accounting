@@ -893,7 +893,7 @@ impl eframe::App for LedgerProApp {
 
         let bot_frame = Frame::none()
             .fill(BG_BAR)
-            .stroke(Stroke::new(1.0, BORDER))
+            .stroke(Stroke::new(1.0_f32, BORDER))
             .inner_margin(Margin { left: 8.0, right: 8.0, top: 8.0, bottom: 20.0 });
 
         egui::TopBottomPanel::bottom("bottom_nav").frame(bot_frame).show(ctx, |ui| {
@@ -949,7 +949,7 @@ fn apply_mobile_theme(ctx: &egui::Context) {
 fn card_frame() -> Frame {
     Frame::none()
         .fill(BG_CARD)
-        .stroke(Stroke::new(1.0, BORDER))
+        .stroke(Stroke::new(1.0_f32, BORDER))
         .rounding(Rounding::same(14.0))
         .inner_margin(Margin::same(14.0))
 }
@@ -1020,13 +1020,17 @@ fn nav_item(ui: &mut egui::Ui, label: &str, active: bool) -> bool {
 #[cfg(target_os = "android")]
 #[no_mangle]
 pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
+    use winit::platform::android::EventLoopBuilderExtAndroid;
+
     let db_path = app
         .internal_data_path()
         .unwrap_or_else(|| PathBuf::from("/data/local/tmp"))
         .join("ledgerpro.db");
 
     let options = eframe::NativeOptions {
-        android_app: Some(app),
+        event_loop_builder: Some(Box::new(move |builder| {
+            builder.with_android_app(app.clone());
+        })),
         ..Default::default()
     };
     let _ = eframe::run_native(
