@@ -1,1 +1,33 @@
+name: Build LedgerPro Android APK (Rust)
 
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Rust & Android Target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-apk
+        run: cargo install cargo-apk
+
+      - name: Build Android APK
+        working-directory: LedgerPro.Android
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: cargo apk build --release
+
+      - name: Upload LedgerPro APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LedgerPro-Android-APK
+          path: LedgerPro.Android/target/release/apk/*.apk
