@@ -77,3 +77,32 @@ Source files are being committed incrementally. No successful Windows or Android
 ## Important
 
 The presence of source files and build workflows does not mean the applications are production-ready. Build workflows must be configured and tested, and accounting calculations and data integrity must be validated before release.
+
+## Android source received
+
+- `LedgerPro.Android/Cargo.toml` — received and committed.
+- `LedgerPro.Android/src/lib.rs` — received and committed.
+- Android implementation currently includes Dashboard, Ledgers, Stock, GST Billing, Vouchers, and Reports screens backed by SQLite.
+- Android package metadata targets `com.ledgerpro.app`, Android API 24 minimum / API 34 target, and `aarch64-linux-android`.
+
+## Source submission status
+
+Received so far:
+- [x] `LedgerPro.Windows/LedgerPro.csproj`
+- [x] `LedgerPro.Windows/Program.cs`
+- [x] `LedgerPro.Android/Cargo.toml`
+- [x] `LedgerPro.Android/src/lib.rs`
+- [ ] `.github/workflows/build-windows.yml`
+- [ ] `.github/workflows/build-android.yml`
+
+The original Python prototype and its existing workflow remain untouched. Source submission is still in progress; wait for the user's explicit **ALL PARTS SENT** message before treating the submission as complete or starting final integration/build verification.
+
+## Android review items
+
+- Monetary amounts and quantities currently use `f64` / SQLite `REAL`; financial calculations should be moved to a decimal-safe representation.
+- Invoice and voucher posting ignores several SQLite write errors and does not wrap all related writes and stock changes in a single transaction.
+- Sales posting does not prevent stock from becoming negative.
+- Voucher numbering is based on row count and can collide after deletions or concurrent writes.
+- User-entered numeric values need stricter validation; several parse failures silently fall back to defaults.
+- The database fallback path `/data/local/tmp` should be verified on-device; prefer the app's internal data directory without a shared fallback.
+- Android packaging and native activity integration have not yet been build-verified.
